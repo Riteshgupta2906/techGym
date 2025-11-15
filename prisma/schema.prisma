@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Cycle {
+  id        Int      @id @default(autoincrement())
+  startDate DateTime
+  createdAt DateTime @default(now())
+}
+
+model Participant {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  entries   Entry[]
+}
+
+model Entry {
+  id            Int         @id @default(autoincrement())
+  participantId Int
+  day           Int
+  cycleId       Int
+  status        String      // "Replied", "NoReply", "BestAnswer"
+  createdAt     DateTime    @default(now())
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@unique([participantId, day, cycleId])
+}
